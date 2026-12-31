@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ridgeline Quote Approvals</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Quote approvals</h1>
+        <p id="health" class="muted"></p>
+      </div>
+      <div class="controls">
+        <label>Acting as <select id="user"></select></label>
+        <button id="load-samples" type="button">Load sample drafts</button>
+      </div>
+    </header>
+    <p id="message" role="status" hidden></p>
+    <main>
+      <section aria-labelledby="quotes-title">
+        <div class="section-head">
+          <h2 id="quotes-title">Quotes</h2>
+          <label>Show
+            <select id="filter">
+              <option value="">All quotes</option>
+              <option value="pending_specialist">Waiting for specialist</option>
+              <option value="pending_approver">Waiting for approver</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="duplicate">Duplicates</option>
+            </select>
+          </label>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Quote</th>
+                <th scope="col">Customer</th>
+                <th scope="col" class="number">Net total</th>
+                <th scope="col" class="number">Discount</th>
+                <th scope="col">Approver</th>
+                <th scope="col" class="number">Flags</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="quotes"></tbody>
+          </table>
+        </div>
+        <p id="empty" class="muted" hidden>No quotes to show. Load the sample drafts to start.</p>
+      </section>
+      <section id="detail" aria-label="Quote detail">
+        <p class="muted">Select a quote to see its prices, flags and history.</p>
+      </section>
+    </main>
+  </body>
+</html>
