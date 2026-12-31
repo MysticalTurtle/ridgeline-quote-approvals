@@ -1,16 +1,13 @@
-import type { AddressInfo } from "node:net";
 import { expect, test } from "vitest";
-import { createApp } from "../src/app.js";
+import { startTestService } from "./test-service.js";
 
-test("GET /health answers ok", async () => {
-  const server = createApp().listen(0);
-  try {
-    await new Promise((resolve) => server.once("listening", resolve));
-    const { port } = server.address() as AddressInfo;
-    const res = await fetch(`http://127.0.0.1:${port}/health`);
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ status: "ok" });
-  } finally {
-    server.close();
-  }
+test("GET /health reports the missed nightly refresh even though the data is within limits", async () => {
+  const service = await startTestService();
+  const { status, body } = await service.request("GET", "/health");
+  expect(status).toBe(200);
+  expect(body).toEqual({
+    status: "ok",
+    reporting: { exported_at: "2026-10-11T07:00:00.000Z", age_hours: 31.5, is_refresh_missed: true },
+    rules_version: "2026-10-12.1",
+  });
 });
