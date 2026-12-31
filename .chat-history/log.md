@@ -43,3 +43,13 @@
 - user_prompt: "Proceed with the prd\n\n[sent while working] Also build a simple front that allow us to make a demo\n\n[sent while working] While you are coding do commits (on a different branch for a pr later)"
 - assistant_response_summary: "Built the service from the PRD: domain rules (priceLines, findRequiredRole, findAvailableApprover, buildLineFingerprint, checkStock), processDrafts, approveQuote/rejectQuote, SQLite storage with an append-only audit_log, stock client with retries, and /v1 API. Added a demo page at / with user switching. All 10 samples match the PRD; outage run flags stock as unavailable. Key decisions: rules in config/approval-rules.json; waiting quotes move to the backup if the approver goes out (R7); unpriceable quotes are held. Work committed on branch feat/quote-approvals, not pushed. .env.example not updated because permission settings block it."
 - files_affected: "config/approval-rules.json, src/app.ts, src/application/check-health.ts, src/application/errors.ts, src/application/ports.ts, src/application/process-drafts.ts, src/application/quote.ts, src/application/review-quotes.ts, src/composition.ts, src/domain/approval-rules.ts, src/domain/business-time.ts, src/domain/duplicates.ts, src/domain/pricing.ts, src/domain/quote-checks.ts, src/domain/routing.ts, src/domain/types.ts, src/infrastructure/clock.ts, src/infrastructure/csv-reporting-source.ts, src/infrastructure/env.ts, src/infrastructure/http-stock-gateway.ts, src/infrastructure/sqlite-quote-repository.ts, src/process-samples.ts, src/server.ts, src/web/draft-schema.ts, src/web/error-handler.ts, src/web/presenters.ts, src/web/routes.ts, public/app.js, public/index.html, public/styles.css, tests/audit-log.test.ts, tests/fixtures.ts, tests/health.test.ts, tests/pricing.test.ts, tests/processing.test.ts, tests/quote-checks.test.ts, tests/review.test.ts, tests/routing.test.ts, tests/stock-gateway.test.ts, tests/test-service.ts, outputs/routing_results.json, package.json, README.md, docs/PRD.md"
+---
+- timestamp: "2026-12-31T01:18:38-05:00"
+- user_prompt: "run the project"
+- assistant_response_summary: "Started the mock stock API (port 8080) and the quote service in demo mode (port 3000), and checked both health endpoints. Added a local preview configuration."
+- files_affected: ".claude/launch.json"
+---
+- timestamp: "2026-12-31T01:20:47-05:00"
+- user_prompt: "Make a pr"
+- assistant_response_summary: "Checked the branch for private content, pushed feat/quote-approvals and opened one pull request to main, with a commit-by-commit review guide. Kept as a single PR at the user's request despite its size."
+- files_affected: "none"
