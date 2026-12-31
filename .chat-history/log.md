@@ -83,3 +83,28 @@
 - user_prompt: "[ran in the terminal] printf 'PORT=\\nDATABASE_PATH=\\nREPORTING_DB_PATH=\\nSTOCK_API_URL=\\nBUSINESS_NOW=\\n' > .env.example"
 - assistant_response_summary: "The user filled in the settings example file with the five variable names. Reran typecheck and 69 tests, pushed the pending commits (settings cleanup and the CI pipeline) to PR 1, and updated its description. Committing the settings example file is left to the user, because permission settings block it."
 - files_affected: "none"
+---
+- timestamp: "2026-12-31T01:30:15-0500"
+- user_prompt: "[no new prompt: independent check of the CI/CD workflow finished] Review this commit? -> Skip this time"
+- assistant_response_summary: "The independent check found no blockers. Fixed two edge cases in the workflow: every push to main gets its own run, and the smoke test's curl has a 5 second limit. Retested on the current commit in a clean copy (69 tests, smoke test passes, broken start fails) and committed 3b9371e 'ci: add pipeline with a mock deployment' on feat/quote-approvals. The user skipped the optional native review. Not pushed; asked whether to push to pull request 1."
+- files_affected: ".github/workflows/ci-cd.yml"
+---
+- timestamp: "2026-12-31T01:30:43-0500"
+- user_prompt: "[no new prompt: correction to the previous entry]"
+- assistant_response_summary: "Commit 3b9371e was already pushed to pull request 1 by another session, so no push was needed. Checked the pipeline run on GitHub. The skipped native review was not recorded because the branch had changed; no review was started."
+- files_affected: "none"
+---
+- timestamp: "2026-12-31T01:32:27-0500"
+- user_prompt: "Push and merge\nPush the 3 commits, then rebase-merge into main once CI is green"
+- assistant_response_summary: "Found the 3 commits already pushed by a parallel session, plus one extra commit (cbfd922) that only adds chat log entries. CI passed on cbfd922, so PR 1 was rebase-merged into main as c8500f9. The pipeline on main passed (Check and Deploy (mock)). The .env.example change is still uncommitted and not in main. Asked whether to delete the merged branch."
+- files_affected: "none"
+---
+- timestamp: "2026-12-31T01:33:10-0500"
+- user_prompt: "Delete it"
+- assistant_response_summary: "Confirmed feat/quote-approvals held nothing beyond main, switched the folder to the updated main with the uncommitted edits kept, and deleted the branch locally and on GitHub."
+- files_affected: "none"
+---
+- timestamp: "2026-12-31T01:33:44-0500"
+- user_prompt: "On my web demo I should be able to see easily my rfq"
+- assistant_response_summary: "Made RFQs easy to find on the demo page: the list and detail lead with the RFQ number, with the DQ id below; added a search box (RFQ, quote or customer) and an Only mine filter (isMine: prepared by or approver is the acting user). Filtering is in the browser, no API change. Typecheck and 69 tests pass; checked filters in the browser. Not committed; asked whether to open a pull request from a new branch."
+- files_affected: "public/app.js, public/index.html, public/styles.css, README.md"
