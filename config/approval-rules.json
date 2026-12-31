@@ -1,0 +1,13 @@
+{
+  "version": "2026-10-12.1",
+  "timeZone": "America/Chicago",
+  "approverTiers": [
+    { "approverRole": "vp_sales", "discountOverPct": 25 },
+    { "approverRole": "regional_manager", "discountOverPct": 15, "netTotalFromUsd": 25000 }
+  ],
+  "minExtractionConfidence": 0.85,
+  "maxStockAgeHours": 24,
+  "maxReportingAgeHours": 36,
+  "duplicateWindowHours": 24,
+  "overdueAfterMinutes": 120
+}
