@@ -1,0 +1,64 @@
+name: CI/CD
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push replaces the running checks of its pull request. Every push to main gets its own run.
+concurrency:
+  group: ci-cd-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  # Mock: nothing leaves the runner and no cloud credentials are used.
+  # The AWS steps are printed; the smoke test runs the real service on the runner.
+  deploy:
+    name: Deploy (mock)
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Publish image (mock)
+        run: echo "[mock] Would build the image quote-service:$GITHUB_SHA and push it to Amazon ECR"
+
+      - name: Update service (mock)
+        run: echo "[mock] Would deploy quote-service:$GITHUB_SHA to ECS Fargate with AWS CDK"
+
+      - name: Smoke test
+        env:
+          PORT: "3100"
+          DATABASE_PATH: ":memory:"
+        run: |
+          npm start &
+          trap 'kill $!' EXIT
+          curl --fail --silent --show-error --max-time 5 --retry 15 --retry-delay 1 --retry-connrefused \
+            "http://localhost:$PORT/health"
+
+      - name: Summary
+        run: echo "Mock deployment of \`$GITHUB_SHA\` passed its smoke test. Nothing was deployed." >> "$GITHUB_STEP_SUMMARY"
