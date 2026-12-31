@@ -28,15 +28,14 @@ npm test                  # approval rules, API, retries and audit tests
 DATABASE_PATH=:memory: npm run process:samples -- outputs/outage.json
 ```
 
+Every setting is optional:
+
 | Variable | Default |
 |---|---|
 | `PORT` | `3000` |
 | `DATABASE_PATH` | `storage/quotes.db` |
 | `REPORTING_DB_PATH` | `data/reporting_db` |
-| `APPROVAL_RULES_PATH` | `config/approval-rules.json` |
 | `STOCK_API_URL` | `http://localhost:8080` |
-| `STOCK_API_TIMEOUT_MS` | `2000` |
-| `STOCK_API_MAX_ATTEMPTS` | `4` |
 | `BUSINESS_NOW` | Real time |
 
 ## Approach
@@ -65,6 +64,7 @@ DATABASE_PATH=:memory: npm run process:samples -- outputs/outage.json
 | `X-User-Id` header | Company single sign-on |
 | Mock stock API and CSV files | Ridgeline's stock API and reporting database, read only |
 | Notifications (nothing is sent) | Slack messages |
+| Deploy job in the [pipeline](.github/workflows/ci-cd.yml) (prints the AWS steps, then smoke-tests the service) | Pushes an image to ECR and updates ECS Fargate with AWS CDK |
 
 Requirements and decisions are in the [PRD](docs/PRD.md).
 
@@ -135,6 +135,7 @@ flowchart LR
 ```
 
 **Deployment and connections**
+- GitHub Actions checks types and runs the tests on every pull request. Merging to `main` repeats them, then runs the deploy job, which is a mock today.
 - One container on ECS Fargate is enough for about 400 RFQs a week, with PostgreSQL instead of SQLite.
 - A private VPN gives read-only access to the reporting database and stock API. No component has an SAP connection.
 - Approved quotes are sent and entered in SAP by staff, as they are today.
