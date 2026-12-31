@@ -23,7 +23,9 @@
     <main>
       <section aria-labelledby="quotes-title">
         <div class="section-head">
-          <h2 id="quotes-title">Quotes</h2>
+          <h2 id="quotes-title">RFQs and quotes</h2>
+          <input id="search" type="search" placeholder="Find an RFQ, quote or customer" aria-label="Find an RFQ, quote or customer" />
+          <label><input id="mine" type="checkbox" /> Only mine</label>
           <label>Show
             <select id="filter">
               <option value="">All quotes</option>
@@ -39,7 +41,7 @@
           <table>
             <thead>
               <tr>
-                <th scope="col">Quote</th>
+                <th scope="col">RFQ</th>
                 <th scope="col">Customer</th>
                 <th scope="col" class="number">Net total</th>
                 <th scope="col" class="number">Discount</th>
@@ -51,10 +53,10 @@
             <tbody id="quotes"></tbody>
           </table>
         </div>
-        <p id="empty" class="muted" hidden>No quotes to show. Load the sample drafts to start.</p>
+        <p id="empty" class="muted" hidden></p>
       </section>
       <section id="detail" aria-label="Quote detail">
-        <p class="muted">Select a quote to see its prices, flags and history.</p>
+        <p class="muted">Select an RFQ to see its prices, flags and history.</p>
       </section>
     </main>
   </body>
