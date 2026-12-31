@@ -30,8 +30,11 @@ const time = new Intl.DateTimeFormat("en-US", {
 const byId = (id) => document.getElementById(id);
 const userSelect = byId("user");
 const filterSelect = byId("filter");
+const searchInput = byId("search");
+const mineCheckbox = byId("mine");
 const usersById = new Map();
 let selectedId = null;
+let loadedQuotes = [];
 
 /** Builds an element. Text goes in as text, never as HTML. */
 function el(tag, attributes = {}, ...children) {
@@ -106,7 +109,21 @@ function buildRow(quote) {
   return el(
     "tr",
     quote.draft_id === selectedId ? { class: "selected" } : {},
-    el("td", {}, el("button", { type: "button", class: "link", onclick: select }, quote.draft_id)),
+    el(
+      "td",
+      {},
+      el(
+        "button",
+        {
+          type: "button",
+          class: "link",
+          "aria-label": `${quote.rfq_id}, quote ${quote.draft_id}`,
+          onclick: select,
+        },
+        quote.rfq_id,
+      ),
+      el("small", {}, quote.draft_id),
+    ),
     el("td", {}, quote.customer_name ?? quote.customer_id, el("small", {}, quote.region ?? "")),
     el("td", { class: "number" }, formatUsd(quote.net_total)),
     el("td", { class: "number" }, formatPct(quote.effective_discount_pct)),
@@ -220,8 +237,8 @@ function renderDetail(quote, entries) {
   }
 
   byId("detail").replaceChildren(
-    el("div", { class: "section-head" }, el("h2", {}, quote.draft_id), buildStatus(quote)),
-    el("p", { class: "muted" }, `${quote.customer_name ?? quote.customer_id}, ${quote.rfq_id}`),
+    el("div", { class: "section-head" }, el("h2", {}, quote.rfq_id), buildStatus(quote)),
+    el("p", { class: "muted" }, `${quote.customer_name ?? quote.customer_id}, quote ${quote.draft_id}`),
     el("dl", {}, ...facts.flatMap(([name, value]) => [el("dt", {}, name), el("dd", {}, value)])),
     ...(quote.flags.length > 0
       ? [
@@ -243,11 +260,35 @@ function renderDetail(quote, entries) {
   );
 }
 
+/** A quote is "mine" when the acting user prepared it or is its approver. */
+function isMine(quote) {
+  return quote.prepared_by === userSelect.value || quote.approver_id === userSelect.value;
+}
+
+function matchesSearch(quote) {
+  const text = searchInput.value.trim().toLowerCase();
+  return [quote.rfq_id, quote.draft_id, quote.customer_name ?? quote.customer_id].some((value) =>
+    value.toLowerCase().includes(text),
+  );
+}
+
+function renderQuotes() {
+  const quotes = loadedQuotes.filter(
+    (quote) => matchesSearch(quote) && (!mineCheckbox.checked || isMine(quote)),
+  );
+  const isFiltered = searchInput.value.trim() || mineCheckbox.checked || filterSelect.value;
+  byId("quotes").replaceChildren(...quotes.map(buildRow));
+  byId("empty").textContent = isFiltered
+    ? "No RFQs match these filters."
+    : "No RFQs to show. Load the sample drafts to start.";
+  byId("empty").hidden = quotes.length > 0;
+}
+
 async function refresh() {
   const query = filterSelect.value ? `?status=${filterSelect.value}` : "";
   const { quotes } = await callApi(`/v1/quotes${query}`);
-  byId("quotes").replaceChildren(...quotes.map(buildRow));
-  byId("empty").hidden = quotes.length > 0;
+  loadedQuotes = quotes;
+  renderQuotes();
   if (!selectedId) return;
   const path = `/v1/quotes/${encodeURIComponent(selectedId)}`;
   const [quote, { entries }] = await Promise.all([callApi(path), callApi(`${path}/audit`)]);
@@ -282,7 +323,12 @@ async function start() {
 
   const reload = () => refresh().catch((error) => showMessage(error.message, true));
   filterSelect.addEventListener("change", reload);
-  userSelect.addEventListener("change", () => showMessage(""));
+  searchInput.addEventListener("input", renderQuotes);
+  mineCheckbox.addEventListener("change", renderQuotes);
+  userSelect.addEventListener("change", () => {
+    showMessage("");
+    renderQuotes();
+  });
   byId("load-samples").addEventListener("click", (event) => run(event.currentTarget, loadSamples));
   await refresh();
 }

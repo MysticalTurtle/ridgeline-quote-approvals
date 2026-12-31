@@ -20,7 +20,7 @@ npm test                  # approval rules, API, retries and audit tests
 
 `process:samples` and `start:demo` start the clock at the policy's assumed time, 2026-10-12 09:30 Central. `npm start` uses the real time.
 
-**Demo page:** open http://localhost:3000, select **Load sample drafts**, and pick who you act as. To start over, stop the service and delete the `storage` folder.
+**Demo page:** open http://localhost:3000, select **Load sample drafts**, and pick who you act as. Find an RFQ by its number, quote or customer, or tick **Only mine** to see the ones that person prepared or approves. To start over, stop the service and delete the `storage` folder.
 
 **Stock outage:** stop the mock API and write to another file, so the real results stay untouched:
 
