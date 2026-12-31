@@ -45,6 +45,8 @@ Maintain a permanent log of every exchange in `.chat-history/log.md`.
 ### Pipeline
 
 - The CI pipeline runs on every pull request and on every push to `main`: `npm ci`, `npm run typecheck`, `npm test`.
+- After the checks pass on `main`, the pipeline runs the deploy job. The deployment is a mock: it prints the AWS steps and smoke-tests the service on the runner. Keep it labelled as a mock and never add real credentials to it.
+- The workflow lives in `.github/workflows/ci-cd.yml`. Update this section when its steps change.
 - Merge only when the pipeline is green. Never skip, disable or weaken a check to get a change merged.
 - If `main` turns red, fixing or reverting it comes before any other work.
 - Run `npm run typecheck` and `npm test` locally before pushing.
