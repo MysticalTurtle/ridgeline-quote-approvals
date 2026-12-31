@@ -53,3 +53,13 @@
 - user_prompt: "Make a pr"
 - assistant_response_summary: "Checked the branch for private content, pushed feat/quote-approvals and opened one pull request to main, with a commit-by-commit review guide. Kept as a single PR at the user's request despite its size."
 - files_affected: "none"
+---
+- timestamp: "2026-12-31T01:20:58-0500"
+- user_prompt: "We will use ci cd for this, mock the deployment"
+- assistant_response_summary: "Added a GitHub Actions CI/CD workflow: a check job (npm ci, typecheck, test) on pull requests and pushes to main, and a mock deploy job on main only that prints the ECR/ECS Fargate steps and smoke-tests the real service through /health. Updated the Pipeline rule and the README. All steps passed in a clean local copy (69 tests). Started an independent check; the commit on feat/quote-approvals waits for its result."
+- files_affected: ".github/workflows/ci-cd.yml, CLAUDE.md, README.md"
+---
+- timestamp: "2026-12-31T01:21:30-05:00"
+- user_prompt: "On the env we should use the variables that we need, otherwise delete it"
+- assistant_response_summary: "Reduced environment variables to the five needed: PORT, DATABASE_PATH, REPORTING_DB_PATH, STOCK_API_URL, BUSINESS_NOW. The rules path, stock timeout and attempts are now constants in src/composition.ts. Kept .env.example because the brief requires it; the user must edit it, since permission settings block it."
+- files_affected: "src/infrastructure/env.ts, src/composition.ts, README.md"
